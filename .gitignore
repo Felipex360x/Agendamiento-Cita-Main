@@ -48,10 +48,6 @@ frontend/.env
 frontend/.env.*
 !frontend/.env.example
 
-# Local Cloudflare Tunnel executable
-cloudflared.exe
-
-
 logs/
 
 # Capturas de sesiones de navegador (pueden mostrar datos del panel)

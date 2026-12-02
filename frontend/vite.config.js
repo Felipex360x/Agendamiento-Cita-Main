@@ -25,20 +25,14 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.js',
   },
-  // Desarrollo local. No se publica por el túnel: el servidor de desarrollo sirve el código fuente.
   server: {
     host: 'localhost',
     port: 5173,
     proxy,
   },
-  // Sirve la versión compilada (dist/). Es lo que se publica por Cloudflare Tunnel en la demo.
   preview: {
     host: 'localhost',
     port: 5173,
-    allowedHosts: [
-      '.trycloudflare.com',
-      ...(process.env.TUNNEL_HOSTNAME ? [process.env.TUNNEL_HOSTNAME] : []),
-    ],
     proxy,
   },
   build: {

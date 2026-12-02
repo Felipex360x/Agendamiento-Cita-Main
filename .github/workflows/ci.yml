@@ -1,4 +1,4 @@
-name: CI/CD
+name: CI
 
 on:
   push:
@@ -9,10 +9,10 @@ on:
 permissions:
   contents: read
 
-# Un push nuevo cancela la ejecución anterior de la misma rama (no aplica a main: no se cortan despliegues).
+# Un push nuevo cancela la ejecución anterior de la misma rama.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: true
 
 jobs:
   backend:
@@ -50,24 +50,4 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-
-  deploy:
-    name: Deploy to AWS EC2
-    needs: [backend, frontend]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Desplegar en AWS EC2 via SSH
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
-          script_stop: true
-          script: |
-            cd ~/app
-            git pull origin main
-            [ -f .env ] || sudo bash scripts/ec2-bootstrap.sh
-            sudo docker compose -f docker-compose.prod.yml up -d --build
 
